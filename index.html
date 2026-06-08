@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comepty Chat</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#111;
+    font-family:Arial, sans-serif;
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.chat-container{
+    width:100%;
+    max-width:600px;
+    background:#1a1a1a;
+    border-radius:15px;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+    margin-bottom:15px;
+}
+
+#messages{
+    height:400px;
+    overflow-y:auto;
+    background:#222;
+    border-radius:10px;
+    padding:10px;
+    margin-bottom:15px;
+}
+
+.message{
+    background:#333;
+    padding:10px;
+    border-radius:10px;
+    margin-bottom:10px;
+    word-wrap:break-word;
+}
+
+.message b{
+    color:#4CAF50;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-bottom:10px;
+    border:none;
+    border-radius:8px;
+    outline:none;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#4CAF50;
+    color:white;
+    cursor:pointer;
+    font-size:16px;
+}
+
+button:hover{
+    opacity:0.9;
+}
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+    <h1>Comepty Chat</h1>
+
+    <div id="messages"></div>
+
+    <input type="text" id="username" placeholder="Enter your username">
+
+    <input type="text" id="messageInput" placeholder="Type a message">
+
+    <button id="sendBtn">Send Message</button>
+</div>
+
+<script type="module">
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+
+import {
+    getFirestore,
+    collection,
+    addDoc,
+    query,
+    orderBy,
+    onSnapshot
+} from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
+
+const firebaseConfig = {
+    apiKey: "YOUR_API_KEY",
+    authDomain: "comepty-chat.firebaseapp.com",
+    projectId: "comepty-chat",
+    storageBucket: "comepty-chat.firebasestorage.app",
+    messagingSenderId: "878418061509",
+    appId: "1:878418061509:web:44608ea3217c88ff4968ac"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+const messagesDiv = document.getElementById("messages");
+const sendBtn = document.getElementById("sendBtn");
+
+sendBtn.addEventListener("click", async () => {
+
+    const username =
+        document.getElementById("username").value.trim();
+
+    const text =
+        document.getElementById("messageInput").value.trim();
+
+    if(!username || !text) return;
+
+    await addDoc(
+        collection(db,"messages"),
+        {
+            username,
+            text,
+            time: Date.now()
+        }
+    );
+
+    document.getElementById("messageInput").value = "";
+});
+
+const q = query(
+    collection(db,"messages"),
+    orderBy("time")
+);
+
+onSnapshot(q,(snapshot)=>{
+
+    messagesDiv.innerHTML = "";
+
+    snapshot.forEach((doc)=>{
+
+        const data = doc.data();
+
+        messagesDiv.innerHTML += `
+            <div class="message">
+                <b>${data.username}</b><br>
+                ${data.text}
+            </div>
+        `;
+    });
+
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+});
+
+</script>
+
+</body>
+</html>
